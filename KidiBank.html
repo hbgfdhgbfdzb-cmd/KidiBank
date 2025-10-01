@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KidiBank - Fun Banking for Kids</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FFC107;
+            --danger: #F44336;
+            --light: #F5F5F5;
+            --dark: #333;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background-color: #E1F5FE;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        h2 {
+            color: var(--secondary);
+            margin: 20px 0 10px;
+            border-bottom: 2px dashed var(--accent);
+            padding-bottom: 5px;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .account-section {
+            background-color: #E8F5E9;
+        }
+        
+        .parent-section {
+            background-color: #E3F2FD;
+        }
+        
+        .admin-section {
+            background-color: #FFF8E1;
+        }
+        
+        input, select, button {
+            padding: 10px;
+            margin: 5px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 100%;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .danger-btn {
+            background-color: var(--danger);
+        }
+        
+        .secondary-btn {
+            background-color: var(--secondary);
+        }
+        
+        .accent-btn {
+            background-color: var(--accent);
+            color: var(--dark);
+        }
+        
+        .account-list {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .account-item {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: var(--light);
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .admin-controls {
+            margin-top: 15px;
+        }
+        
+        .admin-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .balance {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .loan {
+            color: var(--danger);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .notification.error {
+            background-color: var(--danger);
+        }
+        
+        .notification.success {
+            background-color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏦 KidiBank</h1>
+    </header>
+    
+    <div class="container">
+        <section class="section account-section">
+            <h2>👶 Create Account</h2>
+            <input type="text" id="childName" placeholder="Enter child's name">
+            <button id="createAccount">Create Account</button>
+            
+            <h2>💰 Account Balances</h2>
+            <div class="account-list" id="accountList">
+                <!-- Accounts will be listed here -->
+            </div>
+        </section>
+        
+        <section class="section parent-section">
+            <h2>👨‍👩‍👧‍👦 Parent Controls</h2>
+            
+            <div>
+                <label for="selectedAccount">Select Account:</label>
+                <select id="selectedAccount">
+                    <!-- Accounts will be populated here -->
+                </select>
+            </div>
+            
+            <div>
+                <label for="depositAmount">Deposit Amount (€):</label>
+                <input type="number" id="depositAmount" min="0" step="0.01" placeholder="Enter amount">
+                <button id="depositBtn">Deposit Money</button>
+            </div>
+            
+            <div>
+                <label for="withdrawAmount">Withdraw Amount (€):</label>
+                <input type="number" id="withdrawAmount" min="0" step="0.01" placeholder="Enter amount">
+                <button id="withdrawBtn">Withdraw Money</button>
+            </div>
+            
+            <div>
+                <label for="loanAmount">Give Loan (max €5):</label>
+                <input type="number" id="loanAmount" min="0" max="5" step="0.01" placeholder="Max €5">
+                <button id="loanBtn">Give Loan</button>
+            </div>
+        </section>
+        
+        <section class="section admin-section">
+            <h2>🔒 Admin Panel</h2>
+            <p>Enter password to unlock admin controls:</p>
+            <input type="password" id="adminPassword" placeholder="Enter admin password">
+            <button id="unlockAdmin">Unlock Admin</button>
+            
+            <div id="adminControls" class="hidden">
+                <h3>Admin Controls</h3>
+                
+                <div>
+                    <label for="adminAccountSelect">Select Account:</label>
+                    <select id="adminAccountSelect">
+                        <!-- Accounts will be populated here -->
+                    </select>
+                </div>
+                
+                <div class="admin-buttons">
+                    <button id="resetAccount" class="danger-btn">Reset Account</button>
+                    <button id="deleteAccount" class="danger-btn">Delete Account</button>
+                    <button id="bonusAll" class="accent-btn">Give €1 to All</button>
+                    <button id="resetAll" class="danger-btn">Reset All Accounts</button>
+                    <button id="deleteAll" class="danger-btn">Delete All Accounts</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Admin password
+        const ADMIN_PASSWORD = "emiristhebossduolingo123";
+        
+        // Initialize accounts if not exists
+        function initializeAccounts() {
+            if (!localStorage.getItem('kidibank_accounts')) {
+                localStorage.setItem('kidibank_accounts', JSON.stringify([]));
+            }
+        }
+        
+        // Get all accounts
+        function getAccounts() {
+            return JSON.parse(localStorage.getItem('kidibank_accounts') || '[]');
+        }
+        
+        // Save accounts to localStorage
+        function saveAccounts(accounts) {
+            localStorage.setItem('kidibank_accounts', JSON.stringify(accounts));
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Update account lists in UI
+        function updateAccountLists() {
+            const accounts = getAccounts();
+            const accountList = document.getElementById('accountList');
+            const selectedAccount = document.getElementById('selectedAccount');
+            const adminAccountSelect = document.getElementById('adminAccountSelect');
+            
+            // Clear existing options
+            accountList.innerHTML = '';
+            selectedAccount.innerHTML = '';
+            adminAccountSelect.innerHTML = '';
+            
+            if (accounts.length === 0) {
+                accountList.innerHTML = '<p>No accounts yet. Create one above!</p>';
+                selectedAccount.innerHTML = '<option value="">No accounts available</option>';
+                adminAccountSelect.innerHTML = '<option value="">No accounts available</option>';
+                return;
+            }
+            
+            // Populate account list
+            accounts.forEach(account => {
+                // Account list display
+                const accountItem = document.createElement('div');
+                accountItem.className = 'account-item';
+                accountItem.innerHTML = `
+                    <span>${account.name}</span>
+                    <span class="balance">€${account.balance.toFixed(2)}</span>
+                `;
+                accountList.appendChild(accountItem);
+                
+                // Parent controls dropdown
+                const option = document.createElement('option');
+                option.value = account.name;
+                option.textContent = `${account.name} (€${account.balance.toFixed(2)})`;
+                selectedAccount.appendChild(option);
+                
+                // Admin controls dropdown
+                const adminOption = document.createElement('option');
+                adminOption.value = account.name;
+                adminOption.textContent = account.name;
+                adminAccountSelect.appendChild(adminOption);
+            });
+        }
+        
+        // Create new account
+        function createAccount(name) {
+            if (!name.trim()) {
+                showNotification('Please enter a name for the account', 'error');
+                return;
+            }
+            
+            const accounts = getAccounts();
+            
+            // Check if account already exists
+            if (accounts.some(account => account.name.toLowerCase() === name.toLowerCase())) {
+                showNotification('An account with this name already exists', 'error');
+                return;
+            }
+            
+            // Add new account
+            accounts.push({
+                name: name.trim(),
+                balance: 0
+            });
+            
+            saveAccounts(accounts);
+            updateAccountLists();
+            showNotification(`Account created for ${name}!`);
+            
+            // Clear input
+            document.getElementById('childName').value = '';
+        }
+        
+        // Deposit money
+        function depositMoney(accountName, amount) {
+            if (!accountName) {
+                showNotification('Please select an account', 'error');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                showNotification('Please enter a valid deposit amount', 'error');
+                return;
+            }
+            
+            const accounts = getAccounts();
+            const account = accounts.find(acc => acc.name === accountName);
+            
+            if (!account) {
+                showNotification('Account not found', 'error');
+                return;
+            }
+            
+            account.balance += parseFloat(amount);
+            saveAccounts(accounts);
+            updateAccountLists();
+            showNotification(`Deposited €${amount} to ${accountName}'s account`);
+            
+            // Clear input
+            document.getElementById('depositAmount').value = '';
+        }
+        
+        // Withdraw money
+        function withdrawMoney(accountName, amount) {
+            if (!accountName) {
+                showNotification('Please select an account', 'error');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                showNotification('Please enter a valid withdrawal amount', 'error');
+                return;
+            }
+            
+            const accounts = getAccounts();
+            const account = accounts.find(acc => acc.name === accountName);
+            
+            if (!account) {
+                showNotification('Account not found', 'error');
+                return;
+            }
+            
+            if (account.balance < amount) {
+                showNotification('Insufficient funds for this withdrawal', 'error');
+                return;
+            }
+            
+            account.balance -= parseFloat(amount);
+            saveAccounts(accounts);
+            updateAccountLists();
+            showNotification(`Withdrew €${amount} from ${accountName}'s account`);
+            
+            // Clear input
+            document.getElementById('withdrawAmount').value = '';
+        }
+        
+        // Give loan
+        function giveLoan(accountName, amount) {
+            if (!accountName) {
+                showNotification('Please select an account', 'error');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                showNotification('Please enter a valid loan amount', 'error');
+                return;
+            }
+            
+            if (amount > 5) {
+                showNotification('Loan amount cannot exceed €5', 'error');
+                return;
+            }
+            
+            const accounts = getAccounts();
+            const account = accounts.find(acc => acc.name === accountName);
+            
+            if (!account) {
+                showNotification('Account not found', 'error');
+                return;
+            }
+            
+            account.balance += parseFloat(amount);
+            saveAccounts(accounts);
+            updateAccountLists();
+            showNotification(`Gave €${amount} loan to ${accountName}'s account`);
+            
+            // Clear input
+            document.getElementById('loanAmount').value = '';
+        }
+        
+        // Reset account balance
+        function resetAccount(accountName) {
+            if (!accountName) {
+                showNotification('Please select an account', 'error');
+                return;
+            }
+            
+            const accounts = getAccounts();
+            const account = accounts.find(acc => acc.name === accountName);
+            
+            if (!account) {
+                showNotification('Account not found', 'error');
+                return;
+            }
+            
+            account.balance = 0;
+            saveAccounts(accounts);
+            updateAccountLists();
+            showNotification(`Reset ${accountName}'s account balance to €0`);
+        }
+        
+        // Delete account
+        function deleteAccount(accountName) {
+            if (!accountName) {
+                showNotification('Please select an account', 'error');
+                return;
+            }
+            
+            const accounts = getAccounts();
+            const filteredAccounts = accounts.filter(acc => acc.name !== accountName);
+            
+            if (accounts.length === filteredAccounts.length) {
+                showNotification('Account not found', 'error');
+                return;
+            }
+            
+            saveAccounts(filteredAccounts);
+            updateAccountLists();
+            showNotification(`Deleted ${accountName}'s account`);
+        }
+        
+        // Give €1 bonus to all accounts
+        function bonusAll() {
+            const accounts = getAccounts();
+            
+            if (accounts.length === 0) {
+                showNotification('No accounts to give bonus to', 'error');
+                return;
+            }
+            
+            accounts.forEach(account => {
+                account.balance += 1;
+            });
+            
+            saveAccounts(accounts);
+            updateAccountLists();
+            showNotification(`Gave €1 bonus to all ${accounts.length} accounts`);
+        }
+        
+        // Reset all accounts
+        function resetAllAccounts() {
+            const accounts = getAccounts();
+            
+            if (accounts.length === 0) {
+                showNotification('No accounts to reset', 'error');
+                return;
+            }
+            
+            accounts.forEach(account => {
+                account.balance = 0;
+            });
+            
+            saveAccounts(accounts);
+            updateAccountLists();
+            showNotification(`Reset all ${accounts.length} account balances to €0`);
+        }
+        
+        // Delete all accounts
+        function deleteAllAccounts() {
+            const accounts = getAccounts();
+            
+            if (accounts.length === 0) {
+                showNotification('No accounts to delete', 'error');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to delete all ${accounts.length} accounts? This cannot be undone.`)) {
+                return;
+            }
+            
+            saveAccounts([]);
+            updateAccountLists();
+            showNotification('Deleted all accounts');
+        }
+        
+        // Unlock admin panel
+        function unlockAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('adminControls').classList.remove('hidden');
+                showNotification('Admin panel unlocked!');
+            } else {
+                showNotification('Incorrect password', 'error');
+            }
+            
+            // Clear password field
+            document.getElementById('adminPassword').value = '';
+        }
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAccounts();
+            updateAccountLists();
+            
+            // Event listeners
+            document.getElementById('createAccount').addEventListener('click', function() {
+                const name = document.getElementById('childName').value;
+                createAccount(name);
+            });
+            
+            document.getElementById('depositBtn').addEventListener('click', function() {
+                const accountName = document.getElementById('selectedAccount').value;
+                const amount = document.getElementById('depositAmount').value;
+                depositMoney(accountName, amount);
+            });
+            
+            document.getElementById('withdrawBtn').addEventListener('click', function() {
+                const accountName = document.getElementById('selectedAccount').value;
+                const amount = document.getElementById('withdrawAmount').value;
+                withdrawMoney(accountName, amount);
+            });
+            
+            document.getElementById('loanBtn').addEventListener('click', function() {
+                const accountName = document.getElementById('selectedAccount').value;
+                const amount = document.getElementById('loanAmount').value;
+                giveLoan(accountName, amount);
+            });
+            
+            document.getElementById('unlockAdmin').addEventListener('click', unlockAdmin);
+            
+            document.getElementById('resetAccount').addEventListener('click', function() {
+                const accountName = document.getElementById('adminAccountSelect').value;
+                resetAccount(accountName);
+            });
+            
+            document.getElementById('deleteAccount').addEventListener('click', function() {
+                const accountName = document.getElementById('adminAccountSelect').value;
+                deleteAccount(accountName);
+            });
+            
+            document.getElementById('bonusAll').addEventListener('click', bonusAll);
+            
+            document.getElementById('resetAll').addEventListener('click', resetAllAccounts);
+            
+            document.getElementById('deleteAll').addEventListener('click', deleteAllAccounts);
+            
+            // Allow Enter key to submit forms
+            document.getElementById('childName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    createAccount(this.value);
+                }
+            });
+            
+            document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    unlockAdmin();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
